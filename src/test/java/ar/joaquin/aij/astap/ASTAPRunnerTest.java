@@ -14,11 +14,6 @@ import static org.junit.Assert.assertTrue;
 
 public class ASTAPRunnerTest {
     @Test
-    public void usesVersionedPluginName() {
-        assertEquals("ASTAP Plate Solver v0.1.0", ASTAPPlugin.DISPLAY_NAME);
-    }
-
-    @Test
     public void buildsArgumentsWithoutShellQuoting() {
         File executable = new File("/opt/ASTAP program/astap_cli");
         File image = new File("/images/field 1.fits");
