@@ -7,11 +7,24 @@
     <artifactId>astroimagej-astap-plugin</artifactId>
     <version>0.1.0</version>
     <name>ASTAP Plate Solver for AstroImageJ</name>
+    <url>https://github.com/jruizluque/astroimagej-astap-plugin</url>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>25</maven.compiler.release>
     </properties>
+
+    <developers>
+        <developer>
+            <id>jruizluque</id>
+            <name>Joaquín M. Ruiz-Luque</name>
+            <url>https://github.com/jruizluque</url>
+            <roles>
+                <role>Author</role>
+                <role>Maintainer</role>
+            </roles>
+        </developer>
+    </developers>
 
     <dependencies>
         <dependency>
@@ -40,7 +53,25 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.13.0</version>
+                <version>3.16.0</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.5.1</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+                            <addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
+                        </manifest>
+                        <manifestEntries>
+                            <Built-By>jruizluque</Built-By>
+                            <Implementation-Vendor>Joaquín M. Ruiz-Luque</Implementation-Vendor>
+                            <Implementation-URL>https://github.com/jruizluque/astroimagej-astap-plugin</Implementation-URL>
+                        </manifestEntries>
+                    </archive>
+                </configuration>
             </plugin>
         </plugins>
     </build>
