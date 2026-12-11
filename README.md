@@ -1,6 +1,6 @@
 # ASTAP Plate Solver for AstroImageJ
 
-An ImageJ/AstroImageJ plugin that solves FITS images with ASTAP and writes the WCS astrometric solution to the original file's header.
+An AstroImageJ plugin that solves FITS images with ASTAP and writes the WCS astrometric solution to the original file's header.
 
 ## Features
 
