@@ -1,4 +1,4 @@
-package org.astap.aij;
+package ar.joaquin.aij.astap;
 
 import org.junit.Test;
 
