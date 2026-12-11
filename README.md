@@ -17,9 +17,9 @@ The file picker supports `.fits`, `.fit`, and `.fts`. ASTAP also supports other 
 
 ## Requirements
 
-- AstroImageJ.
+- AstroImageJ
 - ASTAP or `astap_cli` installed with a compatible star database.
-- Java 25 or later to run the plugin.
+- Tested with AstroImageJ v6.1.1.00 on Ubuntu 26.04 LTS and Windows 11.
 
 ## Build
 

@@ -5,7 +5,7 @@
 
     <groupId>ar.joaquin</groupId>
     <artifactId>astroimagej-astap-plugin</artifactId>
-    <version>0.1.0</version>
+    <version>0.1.1</version>
     <name>ASTAP Plate Solver for AstroImageJ</name>
     <description>An AstroImageJ plugin that solves FITS images with ASTAP and writes the WCS astrometric solution to the original file's header.</description>
     <url>https://github.com/jruizluque/astroimagej-astap-plugin</url>
@@ -51,7 +51,7 @@
     </dependencies>
 
     <build>
-        <finalName>astroimagej-astap-plugin-v${project.version}</finalName>
+        <finalName>astroimagej_astap_plugin-v${project.version}</finalName>
         <resources>
             <resource>
                 <directory>src/main/resources</directory>
