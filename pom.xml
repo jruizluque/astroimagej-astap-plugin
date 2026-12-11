@@ -29,7 +29,13 @@
     </dependencies>
 
     <build>
-        <finalName>ASTAP_Plate_Solver-${project.version}</finalName>
+        <finalName>ASTAP_Plate_Solver-v${project.version}</finalName>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

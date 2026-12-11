@@ -23,12 +23,14 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Comparator;
+import java.util.Properties;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
 
@@ -37,6 +39,9 @@ public class ASTAPPlugin implements PlugIn {
     private static final int DEFAULT_TIMEOUT = 60;
     private static final double DEFAULT_RADIUS = 30.0;
     private static final int DEFAULT_DOWNSAMPLE = 0;
+    public static final String PLUGIN_NAME = "ASTAP Plate Solver";
+    public static final String PLUGIN_VERSION = loadPluginVersion();
+    public static final String DISPLAY_NAME = PLUGIN_NAME + " v" + PLUGIN_VERSION;
 
     private JTextField timeoutField;
     private JTextField programFolderField;
@@ -55,7 +60,7 @@ public class ASTAPPlugin implements PlugIn {
     }
 
     private void showWindow() {
-        JFrame frame = new JFrame("ASTAP Plate Solver");
+        JFrame frame = new JFrame(DISPLAY_NAME);
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
         JPanel settings = new JPanel(new GridBagLayout());
@@ -352,6 +357,24 @@ public class ASTAPPlugin implements PlugIn {
 
     private void setProgressText(String text) {
         SwingUtilities.invokeLater(() -> statusLabel.setText(text));
+    }
+
+    private static String loadPluginVersion() {
+        Properties properties = new Properties();
+        InputStream input = ASTAPPlugin.class.getResourceAsStream("/plugin.properties");
+        if (input == null) {
+            throw new IllegalStateException("Could not find plugin.properties");
+        }
+        try (InputStream resource = input) {
+            properties.load(resource);
+        } catch (IOException exception) {
+            throw new IllegalStateException("Could not load the plugin version", exception);
+        }
+        String version = properties.getProperty("plugin.version");
+        if (version == null || version.isBlank()) {
+            throw new IllegalStateException("The plugin version is missing");
+        }
+        return version;
     }
 
     private void setBusy(boolean busy) {
