@@ -18,12 +18,18 @@ import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.BorderLayout;
+import java.awt.Cursor;
+import java.awt.Desktop;
+import java.awt.Color;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -42,6 +48,7 @@ public class ASTAPPlugin implements PlugIn {
     public static final String PLUGIN_NAME = "ASTAP Plate Solver";
     public static final String PLUGIN_VERSION = loadPluginVersion();
     public static final String DISPLAY_NAME = PLUGIN_NAME + " v" + PLUGIN_VERSION;
+    private static final String PROJECT_URL = "https://github.com/jruizluque/astroimagej-astap-plugin";
 
     private JTextField timeoutField;
     private JTextField programFolderField;
@@ -110,7 +117,19 @@ public class ASTAPPlugin implements PlugIn {
         JPanel bottom = new JPanel(new BorderLayout(6, 6));
         bottom.setBorder(BorderFactory.createEmptyBorder(6, 8, 8, 8));
         bottom.add(statusLabel, BorderLayout.NORTH);
-        bottom.add(progressBar, BorderLayout.SOUTH);
+        bottom.add(progressBar, BorderLayout.CENTER);
+
+        JLabel projectUrlLabel = new JLabel("<html><u>" + PROJECT_URL + "</u></html>");
+        projectUrlLabel.setFont(projectUrlLabel.getFont().deriveFont(projectUrlLabel.getFont().getSize2D() - 2));
+        projectUrlLabel.setHorizontalAlignment(JLabel.CENTER);
+        projectUrlLabel.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        projectUrlLabel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent event) {
+                openProjectUrl();
+            }
+        });
+        bottom.add(projectUrlLabel, BorderLayout.SOUTH);
 
         frame.add(settings, BorderLayout.NORTH);
         frame.add(actions, BorderLayout.CENTER);
@@ -357,6 +376,21 @@ public class ASTAPPlugin implements PlugIn {
 
     private void setProgressText(String text) {
         SwingUtilities.invokeLater(() -> statusLabel.setText(text));
+    }
+
+    private void openProjectUrl() {
+        if (!Desktop.isDesktopSupported()) {
+            JOptionPane.showMessageDialog(null, PROJECT_URL, "Project URL", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        try {
+            Desktop.getDesktop().browse(new URI(PROJECT_URL));
+        } catch (Exception exception) {
+            JOptionPane.showMessageDialog(null,
+                    "Could not open the project URL:\n" + PROJECT_URL,
+                    "Project URL",
+                    JOptionPane.WARNING_MESSAGE);
+        }
     }
 
     private static String loadPluginVersion() {
