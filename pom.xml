@@ -7,6 +7,7 @@
     <artifactId>astroimagej-astap-plugin</artifactId>
     <version>0.1.0</version>
     <name>ASTAP Plate Solver for AstroImageJ</name>
+    <description>An AstroImageJ plugin that solves FITS images with ASTAP and writes the WCS astrometric solution to the original file's header.</description>
     <url>https://github.com/jruizluque/astroimagej-astap-plugin</url>
 
     <properties>
