@@ -16,10 +16,13 @@ import javax.swing.JProgressBar;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
+import javax.swing.UIManager;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Desktop;
+import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -46,7 +49,6 @@ public class ASTAPPlugin implements PlugIn {
     private static final int DEFAULT_DOWNSAMPLE = 0;
     public static final String PLUGIN_NAME = "ASTAP Plate Solver";
     public static final String PLUGIN_VERSION = loadPluginVersion();
-    public static final String DISPLAY_NAME = PLUGIN_NAME + " v" + PLUGIN_VERSION;
     private static final String PROJECT_URL = "https://github.com/jruizluque/astroimagej-astap-plugin";
 
     private JTextField timeoutField;
@@ -66,7 +68,7 @@ public class ASTAPPlugin implements PlugIn {
     }
 
     private void showWindow() {
-        JFrame frame = new JFrame(DISPLAY_NAME);
+        JFrame frame = new JFrame(PLUGIN_NAME);
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
         JPanel settings = new JPanel(new GridBagLayout());
@@ -118,6 +120,19 @@ public class ASTAPPlugin implements PlugIn {
         bottom.add(statusLabel, BorderLayout.NORTH);
         bottom.add(progressBar, BorderLayout.CENTER);
 
+        JLabel versionLabel = new JLabel("v" + PLUGIN_VERSION + " - ");
+        JButton updatesButton = new JButton(linkText("Check for updates"));
+        updatesButton.setBorderPainted(false);
+        updatesButton.setContentAreaFilled(false);
+        updatesButton.setFocusPainted(true);
+        updatesButton.setMargin(new Insets(0, 0, 0, 0));
+        Color linkColor = UIManager.getColor("Component.linkColor");
+        updatesButton.setForeground(linkColor == null ? new Color(0, 0, 180) : linkColor);
+        updatesButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        JPanel versionAndUpdates = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        versionAndUpdates.add(versionLabel);
+        versionAndUpdates.add(updatesButton);
+
         JLabel projectUrlLabel = new JLabel("<html><u>" + PROJECT_URL + "</u></html>");
         projectUrlLabel.setFont(projectUrlLabel.getFont().deriveFont(projectUrlLabel.getFont().getSize2D() - 2));
         projectUrlLabel.setHorizontalAlignment(JLabel.CENTER);
@@ -128,7 +143,72 @@ public class ASTAPPlugin implements PlugIn {
                 openProjectUrl();
             }
         });
-        bottom.add(projectUrlLabel, BorderLayout.SOUTH);
+        JPanel footer = new JPanel(new BorderLayout());
+        footer.add(versionAndUpdates, BorderLayout.WEST);
+        footer.add(projectUrlLabel, BorderLayout.EAST);
+        bottom.add(footer, BorderLayout.SOUTH);
+
+        PluginUpdateChecker.Result[] updateResult = {null};
+        boolean[] checkingForUpdates = {false};
+        updatesButton.addActionListener(event -> {
+            PluginUpdateChecker.Result result = updateResult[0];
+            if (result != null && result.status == PluginUpdateChecker.Status.UPDATE_AVAILABLE) {
+                openUpdateDownload(result.downloadUrl, frame);
+                return;
+            }
+            if (checkingForUpdates[0]) {
+                return;
+            }
+
+            checkingForUpdates[0] = true;
+            updatesButton.setText(linkText("Checking for updates..."));
+            updatesButton.setEnabled(false);
+            new SwingWorker<PluginUpdateChecker.Result, Void>() {
+                @Override
+                protected PluginUpdateChecker.Result doInBackground() throws Exception {
+                    return PluginUpdateChecker.checkForUpdates(PLUGIN_VERSION);
+                }
+
+                @Override
+                protected void done() {
+                    checkingForUpdates[0] = false;
+                    updatesButton.setEnabled(true);
+                    try {
+                        updateResult[0] = get();
+                        switch (updateResult[0].status) {
+                            case NO_RELEASE:
+                                updatesButton.setText(linkText("No releases yet"));
+                                break;
+                            case CURRENT:
+                                updatesButton.setText(linkText("No new version available"));
+                                break;
+                            case UPDATE_AVAILABLE:
+                                updatesButton.setText(linkText("Download new version"));
+                                break;
+                            default:
+                                throw new IllegalStateException(
+                                        "Unsupported update status: " + updateResult[0].status);
+                        }
+                    } catch (InterruptedException exception) {
+                        Thread.currentThread().interrupt();
+                        updatesButton.setText(linkText("Check for updates"));
+                        JOptionPane.showMessageDialog(frame,
+                                "The update check was interrupted.",
+                                "Update check error", JOptionPane.ERROR_MESSAGE);
+                    } catch (ExecutionException exception) {
+                        Throwable cause = exception.getCause() == null ? exception : exception.getCause();
+                        updatesButton.setText(linkText("Check for updates"));
+                        String message = cause instanceof PluginUpdateChecker.RateLimitException
+                                ? "GitHub's hourly API request limit for update checks has been reached. "
+                                        + "\nPlease try again later."
+                                : "Could not check for updates: "
+                                        + (cause.getMessage() == null ? cause.toString() : cause.getMessage());
+                        JOptionPane.showMessageDialog(frame, message,
+                                "Update check error", JOptionPane.ERROR_MESSAGE);
+                    }
+                }
+            }.execute();
+        });
 
         frame.add(settings, BorderLayout.NORTH);
         frame.add(actions, BorderLayout.CENTER);
@@ -392,18 +472,46 @@ public class ASTAPPlugin implements PlugIn {
         }
     }
 
+    private static String linkText(String text) {
+        return "<html><u>" + text + "</u></html>";
+    }
+
+    private static void openUpdateDownload(String downloadUrl, JFrame frame) {
+        if (!Desktop.isDesktopSupported() || !Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+            JOptionPane.showMessageDialog(frame,
+                    "This system cannot open the download link in a browser.",
+                    "Update check error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        try {
+            Desktop.getDesktop().browse(URI.create(downloadUrl));
+        } catch (IOException | IllegalArgumentException | UnsupportedOperationException
+                 | SecurityException exception) {
+            JOptionPane.showMessageDialog(frame,
+                    "Could not open the download link: "
+                            + (exception.getMessage() == null ? exception.toString() : exception.getMessage()),
+                    "Update check error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
     private static String loadPluginVersion() {
+        String version = ASTAPPlugin.class.getPackage().getImplementationVersion();
+        if (version != null && !version.isBlank()) {
+            return version;
+        }
+
         Properties properties = new Properties();
-        InputStream input = ASTAPPlugin.class.getResourceAsStream("/plugin.properties");
+        InputStream input = ASTAPPlugin.class.getResourceAsStream(
+                "/ar/joaquin/aij/astap/plugin.properties");
         if (input == null) {
-            throw new IllegalStateException("Could not find plugin.properties");
+            throw new IllegalStateException("Could not find plugin version metadata");
         }
         try (InputStream resource = input) {
             properties.load(resource);
         } catch (IOException exception) {
             throw new IllegalStateException("Could not load the plugin version", exception);
         }
-        String version = properties.getProperty("plugin.version");
+        version = properties.getProperty("plugin.version");
         if (version == null || version.isBlank()) {
             throw new IllegalStateException("The plugin version is missing");
         }
