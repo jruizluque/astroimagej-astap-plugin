@@ -11,9 +11,10 @@ import static org.junit.Assert.assertTrue;
 
 public class PluginUpdateCheckerTest {
     @Test
-    public void detectsNewerReleaseAndReturnsJarAssetUrl() throws Exception {
+    public void detectsNewerReleaseAndReturnsReleasePageUrl() throws Exception {
         String response = "{"
                 + "\"tag_name\":\"v0.1.2\","
+                + "\"html_url\":\"https://github.com/jruizluque/astroimagej-astap-plugin/releases/tag/v0.1.2\","
                 + "\"assets\":["
                 + "{\"name\":\"checksums.txt\",\"browser_download_url\":\"https://github.com/checksums\"},"
                 + "{\"name\":\"astroimagej_astap_plugin.jar\","
@@ -24,7 +25,8 @@ public class PluginUpdateCheckerTest {
                 PluginUpdateChecker.parseResponse(HttpURLConnection.HTTP_OK, response, "0.1.1");
 
         assertEquals(PluginUpdateChecker.Status.UPDATE_AVAILABLE, result.status);
-        assertTrue(result.downloadUrl.endsWith("/astroimagej_astap_plugin.jar"));
+        assertEquals("https://github.com/jruizluque/astroimagej-astap-plugin/releases/tag/v0.1.2",
+                result.releaseUrl);
     }
 
     @Test
@@ -33,7 +35,7 @@ public class PluginUpdateCheckerTest {
                 HttpURLConnection.HTTP_OK, "{\"tag_name\":\"v0.1.1\",\"assets\":[]}", "0.1.1");
 
         assertEquals(PluginUpdateChecker.Status.CURRENT, result.status);
-        assertNull(result.downloadUrl);
+        assertNull(result.releaseUrl);
     }
 
     @Test
@@ -50,8 +52,8 @@ public class PluginUpdateCheckerTest {
     }
 
     @Test(expected = IOException.class)
-    public void rejectsNonGitHubAssetUrls() throws Exception {
-        String response = "{\"tag_name\":\"v0.1.2\",\"assets\":["
+    public void rejectsNonGitHubReleasePageUrls() throws Exception {
+        String response = "{\"tag_name\":\"v0.1.2\",\"html_url\":\"https://example.com/release\",\"assets\":["
                 + "{\"name\":\"plugin.jar\",\"browser_download_url\":\"https://example.com/plugin.jar\"}]}";
 
         PluginUpdateChecker.parseResponse(HttpURLConnection.HTTP_OK, response, "0.1.1");

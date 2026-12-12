@@ -25,11 +25,11 @@ final class PluginUpdateChecker {
 
     static final class Result {
         final Status status;
-        final String downloadUrl;
+        final String releaseUrl;
 
-        private Result(Status status, String downloadUrl) {
+        private Result(Status status, String releaseUrl) {
             this.status = status;
-            this.downloadUrl = downloadUrl;
+            this.releaseUrl = releaseUrl;
         }
     }
 
@@ -89,7 +89,7 @@ final class PluginUpdateChecker {
         if (compareVersions(tagName, currentVersion) <= 0) {
             return new Result(Status.CURRENT, null);
         }
-        return new Result(Status.UPDATE_AVAILABLE, jarDownloadUrl(release.get("assets")));
+        return new Result(Status.UPDATE_AVAILABLE, releasePageUrl(release));
     }
 
     private static String readErrorBody(HttpURLConnection connection) throws IOException {
@@ -143,7 +143,8 @@ final class PluginUpdateChecker {
         return parsed;
     }
 
-    private static String jarDownloadUrl(Object assetsValue) throws IOException {
+    private static String releasePageUrl(Map<?, ?> release) throws IOException {
+        Object assetsValue = release.get("assets");
         if (!(assetsValue instanceof List)) {
             throw new IOException("The latest GitHub release does not include assets.");
         }
@@ -156,21 +157,24 @@ final class PluginUpdateChecker {
             if (!(name instanceof String) || !((String) name).toLowerCase(Locale.ROOT).endsWith(".jar")) {
                 continue;
             }
-            String downloadUrl = requiredString(asset, "browser_download_url");
-            URI uri;
-            try {
-                uri = URI.create(downloadUrl);
-            } catch (IllegalArgumentException exception) {
-                throw new IOException("The release asset URL is invalid.", exception);
-            }
-            if (!"https".equalsIgnoreCase(uri.getScheme())
-                    || !"github.com".equalsIgnoreCase(uri.getHost())
-                    || uri.getUserInfo() != null) {
-                throw new IOException("The release asset URL is not a trusted GitHub HTTPS URL.");
-            }
-            return downloadUrl;
+            return trustedReleasePageUrl(requiredString(release, "html_url"));
         }
         throw new IOException("The latest GitHub release does not include a JAR asset.");
+    }
+
+    private static String trustedReleasePageUrl(String releaseUrl) throws IOException {
+        URI uri;
+        try {
+            uri = URI.create(releaseUrl);
+        } catch (IllegalArgumentException exception) {
+            throw new IOException("The release page URL is invalid.", exception);
+        }
+        if (!"https".equalsIgnoreCase(uri.getScheme())
+                || !"github.com".equalsIgnoreCase(uri.getHost())
+                || uri.getUserInfo() != null) {
+            throw new IOException("The release page URL is not a trusted GitHub HTTPS URL.");
+        }
+        return releaseUrl;
     }
 
     private static String requiredString(Map<?, ?> values, String key) throws IOException {

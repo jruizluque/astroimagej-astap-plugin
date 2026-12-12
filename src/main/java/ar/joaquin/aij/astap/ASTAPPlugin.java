@@ -155,7 +155,7 @@ public class ASTAPPlugin implements PlugIn {
         updatesButton.addActionListener(event -> {
             PluginUpdateChecker.Result result = updateResult[0];
             if (result != null && result.status == PluginUpdateChecker.Status.UPDATE_AVAILABLE) {
-                openUpdateDownload(result.downloadUrl, frame);
+                openUpdatePage(result.releaseUrl, frame);
                 return;
             }
             if (checkingForUpdates[0]) {
@@ -478,19 +478,19 @@ public class ASTAPPlugin implements PlugIn {
         return "<html><u>" + text + "</u></html>";
     }
 
-    private static void openUpdateDownload(String downloadUrl, JFrame frame) {
+    private static void openUpdatePage(String releaseUrl, JFrame frame) {
         if (!Desktop.isDesktopSupported() || !Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
             JOptionPane.showMessageDialog(frame,
-                    "This system cannot open the download link in a browser.",
+                    "This system cannot open the release page in a browser.",
                     "Update check error", JOptionPane.ERROR_MESSAGE);
             return;
         }
         try {
-            Desktop.getDesktop().browse(URI.create(downloadUrl));
+            Desktop.getDesktop().browse(URI.create(releaseUrl));
         } catch (IOException | IllegalArgumentException | UnsupportedOperationException
                  | SecurityException exception) {
             JOptionPane.showMessageDialog(frame,
-                    "Could not open the download link: "
+                    "Could not open the release page: "
                             + (exception.getMessage() == null ? exception.toString() : exception.getMessage()),
                     "Update check error", JOptionPane.ERROR_MESSAGE);
         }
