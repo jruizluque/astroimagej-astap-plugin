@@ -27,6 +27,8 @@ The file picker supports `.fits`, `.fit`, and `.fts`. ASTAP also supports other 
 mvn test package
 ```
 
+You can also download the pre-built JAR from the [Releases](https://github.com/jruizluque/astroimagej-astap-plugin/releases) page.
+
 The JAR is generated at `target/astroimagej_astap_plugin.jar`. Copy it to AstroImageJ's `plugins` folder and restart the application. The command appears directly under **Plugins > ASTAP Plate Solver**.
 
 Before updating the plugin, remove the previous version of the JAR from AstroImageJ's `plugins` directory, then copy the new JAR into the same directory.
