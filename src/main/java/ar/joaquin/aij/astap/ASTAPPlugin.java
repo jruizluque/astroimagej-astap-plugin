@@ -121,7 +121,9 @@ public class ASTAPPlugin implements PlugIn {
         bottom.add(progressBar, BorderLayout.CENTER);
 
         JLabel versionLabel = new JLabel("v" + PLUGIN_VERSION + " - ");
+        versionLabel.setFont(versionLabel.getFont().deriveFont(versionLabel.getFont().getSize2D() - 2));
         JButton updatesButton = new JButton(linkText("Check for updates"));
+        updatesButton.setFont(updatesButton.getFont().deriveFont(updatesButton.getFont().getSize2D() - 2));
         updatesButton.setBorderPainted(false);
         updatesButton.setContentAreaFilled(false);
         updatesButton.setFocusPainted(true);
@@ -133,7 +135,7 @@ public class ASTAPPlugin implements PlugIn {
         versionAndUpdates.add(versionLabel);
         versionAndUpdates.add(updatesButton);
 
-        JLabel projectUrlLabel = new JLabel("<html><u>" + PROJECT_URL + "</u></html>");
+        JLabel projectUrlLabel = new JLabel("<html><u><a href='" + PROJECT_URL + "'>About</a></u></html>");
         projectUrlLabel.setFont(projectUrlLabel.getFont().deriveFont(projectUrlLabel.getFont().getSize2D() - 2));
         projectUrlLabel.setHorizontalAlignment(JLabel.CENTER);
         projectUrlLabel.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
