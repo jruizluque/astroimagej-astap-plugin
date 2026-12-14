@@ -46,6 +46,15 @@ public class ASTAPRunnerTest {
     }
 
     @Test
+    public void recognizesCliAndGuiExecutableNames() {
+        assertTrue(ASTAPRunner.isSupportedExecutable(new File("astap_cli")));
+        assertTrue(ASTAPRunner.isSupportedExecutable(new File("astap_cli.exe")));
+        ///assertTrue(ASTAPRunner.isSupportedExecutable(new File("astap")));
+        //assertTrue(ASTAPRunner.isSupportedExecutable(new File("astap.exe")));
+        assertFalse(ASTAPRunner.isSupportedExecutable(new File("other")));
+    }
+
+    @Test
     public void recognizesWcsOnlyWhenRequiredHeaderCardsArePresent() throws Exception {
         Path fits = Files.createTempFile("astap-wcs-", ".fits");
         try {

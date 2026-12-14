@@ -19,7 +19,7 @@ import java.util.concurrent.TimeoutException;
 
 final class ASTAPRunner {
     private static final String[] EXECUTABLE_NAMES = {
-            "astap_cli.exe", "astap.exe", "astap_cli", "astap"
+            "astap_cli.exe", "astap_cli"
     };
 
     private ASTAPRunner() {
@@ -140,6 +140,15 @@ final class ASTAPRunner {
     static boolean isFitsFile(File file) {
         String name = file.getName().toLowerCase(Locale.ROOT);
         return name.endsWith(".fits") || name.endsWith(".fit") || name.endsWith(".fts");
+    }
+
+    static boolean isSupportedExecutable(File file) {
+        for (String name : EXECUTABLE_NAMES) {
+            if (name.equals(file.getName())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean readCard(InputStream input, byte[] card) throws IOException {

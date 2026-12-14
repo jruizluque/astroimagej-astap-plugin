@@ -17,6 +17,7 @@ import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.UIManager;
+import javax.swing.filechooser.FileFilter;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -43,18 +44,20 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
 
 public class ASTAPPlugin implements PlugIn {
+    private static final String PLUGIN_PROPERTIES = "/ar/joaquin/aij/astap/plugin.properties";
     private static final String PREF_PREFIX = "astap.plugin.";
     private static final int DEFAULT_TIMEOUT = 60;
     private static final double DEFAULT_RADIUS = 30.0;
     private static final int DEFAULT_DOWNSAMPLE = 0;
     public static final String PLUGIN_NAME = "ASTAP Plate Solver";
     public static final String PLUGIN_VERSION = loadPluginVersion();
-    private static final String PROJECT_URL = "https://github.com/jruizluque/astroimagej-astap-plugin";
+    private static final String PROJECT_URL = loadPluginUrl();
 
     private JTextField timeoutField;
     private JTextField programFolderField;
     private JTextField radiusField;
     private JTextField downsampleField;
+    private JLabel solverExecutableLabel;
     private JLabel statusLabel;
     private JProgressBar progressBar;
     private JButton loadButton;
@@ -82,7 +85,7 @@ public class ASTAPPlugin implements PlugIn {
         programFolderField = addSetting(settings, c, 1, "Program folder", Prefs.get(
                 PREF_PREFIX + "programFolder", ""));
         selectedExecutable = Prefs.get(PREF_PREFIX + "executable", "");
-        JButton browseButton = new JButton("Browse for executable...");
+        JButton browseButton = new JButton("Browse for solver executable...");
         c.gridx = 3;
         c.gridy = 1;
         c.weightx = 0;
@@ -93,6 +96,13 @@ public class ASTAPPlugin implements PlugIn {
                 Prefs.get(PREF_PREFIX + "radius", DEFAULT_RADIUS)));
         downsampleField = addSetting(settings, c, 3, "Downsample", Integer.toString(
                 (int) Prefs.get(PREF_PREFIX + "downsample", DEFAULT_DOWNSAMPLE)));
+        solverExecutableLabel = new JLabel();
+        c.gridx = 0;
+        c.gridy = 4;
+        c.gridwidth = 4;
+        c.weightx = 1;
+        settings.add(solverExecutableLabel, c);
+        c.gridwidth = 1;
 
         JPanel actions = new JPanel();
         actions.setLayout(new BoxLayout(actions, BoxLayout.Y_AXIS));
@@ -239,6 +249,18 @@ public class ASTAPPlugin implements PlugIn {
         JFileChooser chooser = new JFileChooser(programFolderField.getText().trim());
         chooser.setDialogTitle("Select the ASTAP executable");
         chooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+        chooser.setAcceptAllFileFilterUsed(false);
+        chooser.setFileFilter(new FileFilter() {
+            @Override
+            public boolean accept(File file) {
+                return file.isDirectory() || ASTAPRunner.isSupportedExecutable(file);
+            }
+
+            @Override
+            public String getDescription() {
+                return "ASTAP executable (astap_cli)";
+            }
+        });
         if (chooser.showOpenDialog(frame) == JFileChooser.APPROVE_OPTION) {
             File executable = chooser.getSelectedFile().getAbsoluteFile();
             programFolderField.setText(executable.getParent());
@@ -441,15 +463,18 @@ public class ASTAPPlugin implements PlugIn {
                 statusLabel.setText("Finished solving " + solved.size() + " of " + files.size() + " image(s).");
                 String summary = String.join("\n", results);
                 IJ.log("ASTAP Plate Solver:\n" + summary);
-                boolean hasFailures = false;
+                int failedCount = 0;
                 for (String result : results) {
                     if (!result.startsWith("OK: ")) {
-                        hasFailures = true;
-                        break;
+                        failedCount++;
                     }
                 }
-                if (hasFailures) {
-                    JOptionPane.showMessageDialog(null, summary, "ASTAP results", JOptionPane.INFORMATION_MESSAGE);
+                if (failedCount > 0) {
+                    String imageLabel = failedCount == 1 ? "image" : "images";
+                    JOptionPane.showMessageDialog(null,
+                            "Could not solve " + failedCount + " " + imageLabel
+                                    + ". See the ImageJ log for details.",
+                            "ASTAP plate solving failed", JOptionPane.ERROR_MESSAGE);
                 }
             }
         }.execute();
@@ -504,7 +529,7 @@ public class ASTAPPlugin implements PlugIn {
 
         Properties properties = new Properties();
         InputStream input = ASTAPPlugin.class.getResourceAsStream(
-                "/ar/joaquin/aij/astap/plugin.properties");
+                PLUGIN_PROPERTIES);
         if (input == null) {
             throw new IllegalStateException("Could not find plugin version metadata");
         }
@@ -518,6 +543,25 @@ public class ASTAPPlugin implements PlugIn {
             throw new IllegalStateException("The plugin version is missing");
         }
         return version;
+    }
+
+    private static String loadPluginUrl() {
+        Properties properties = new Properties();
+        InputStream input = ASTAPPlugin.class.getResourceAsStream(
+                PLUGIN_PROPERTIES);
+        if (input == null) {
+            throw new IllegalStateException("Could not find plugin URL metadata");
+        }
+        try (InputStream resource = input) {
+            properties.load(resource);
+        } catch (IOException exception) {
+            throw new IllegalStateException("Could not load the plugin URL", exception);
+        }
+        String url = properties.getProperty("plugin.url");
+        if (url == null || url.isBlank()) {
+            throw new IllegalStateException("The plugin URL is missing");
+        }
+        return url;
     }
 
     private void setBusy(boolean busy) {
